@@ -1,0 +1,18 @@
+name: ${JUICE_APP_NAME}
+
+services:
+  - name: juice-shop
+    github:
+      repo: ${JUICE_REPO}
+      branch: ${JUICE_BRANCH}
+      deploy_on_push: false
+    source_dir: /
+    dockerfile_path: Dockerfile
+    instance_count: 1
+    instance_size_slug: apps-s-1vcpu-1gb
+    internal_ports:
+      - 3000
+    health_check:
+      port: 3000
+      http_path: /
+      initial_delay_seconds: 60
