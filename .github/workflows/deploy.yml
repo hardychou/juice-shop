@@ -1,0 +1,82 @@
+name: Juice Shop CI/CD
+
+on:
+  pull_request:
+    branches: [chore/dependency-cleanup, demo-production]
+  push:
+    branches: [chore/dependency-cleanup, demo-production]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build and smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build Juice Shop image
+        run: docker build -t juice-shop:ci .
+
+      - name: Start test container
+        run: |
+          docker run -d --name juice-shop-ci \
+            -p 127.0.0.1:3000:3000 juice-shop:ci
+
+      - name: Smoke test
+        run: |
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent --max-time 5 \
+              http://127.0.0.1:3000/ -o /dev/null; then
+              echo "Juice Shop is responding"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Juice Shop failed to start"
+          exit 1
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker logs juice-shop-ci || true
+
+      - name: Remove test container
+        if: always()
+        run: docker rm -f juice-shop-ci || true
+
+  deploy:
+    name: Deploy to DigitalOcean
+    needs: build-and-test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    environment: ${{ github.ref_name == 'demo-production' && 'production' || 'staging' }}
+
+    concurrency:
+      group: juice-shop-deploy-${{ github.ref_name }}
+      cancel-in-progress: false
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Deploy application
+        uses: digitalocean/app_action/deploy@v2
+        env:
+          JUICE_APP_NAME: ${{ github.ref_name == 'demo-production' && 'juice-shop-production' || 'juice-shop-staging' }}
+          JUICE_REPO: ${{ github.repository }}
+          JUICE_BRANCH: ${{ github.ref_name }}
+        with:
+          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+          app_spec_location: .do/app.yaml
+          print_build_logs: true
+          print_deploy_logs: true
