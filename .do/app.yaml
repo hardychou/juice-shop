@@ -1,5 +1,13 @@
 name: ${JUICE_APP_NAME}
 
+ingress:
+  rules:
+    - component:
+        name: juice-shop
+      match:
+        path:
+          prefix: /
+
 services:
   - name: juice-shop
     github:
