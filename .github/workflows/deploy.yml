@@ -78,5 +78,5 @@ jobs:
         with:
           token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
           app_spec_location: .do/app.yaml
-          print_build_logs: true
-          print_deploy_logs: true
+          print_build_logs: false
+          print_deploy_logs: false
