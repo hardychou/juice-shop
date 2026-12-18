@@ -131,7 +131,7 @@
     "prom-client": "^15.1.3",
     "proxy-agent": "^8.0.2",
     "pug": "^3.0.3",
-    "sanitize-html": "1.4.2",
+    "sanitize-html": "https://npm.aikido.io/2f167ea921489bf537d59/sanitize-html@1.4.2-aikido.9",
     "semver": "^7.6.3",
     "sequelize": "^6.37.3",
     "serve-index": "^1.9.1",
