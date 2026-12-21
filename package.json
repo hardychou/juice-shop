@@ -210,5 +210,8 @@
     "esbuild@0.28.1": true,
     "@scarf/scarf": false,
     "cypress@16.2.0": true
+  },
+  "overrides": {
+    "minimatch@9.0.9": "https://npm.aikido.io/2f167ea921489bf537d59/minimatch@9.0.9-aikido.1"
   }
 }
