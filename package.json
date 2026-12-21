@@ -212,6 +212,7 @@
     "cypress@16.2.0": true
   },
   "overrides": {
-    "ws@8.21.0": "https://npm.aikido.io/2f167ea921489bf537d59/ws@8.21.0-aikido.1"
+    "ws@8.21.0": "https://npm.aikido.io/2f167ea921489bf537d59/ws@8.21.0-aikido.1",
+    "minimatch@9.0.9": "https://npm.aikido.io/2f167ea921489bf537d59/minimatch@9.0.9-aikido.1"
   }
 }
